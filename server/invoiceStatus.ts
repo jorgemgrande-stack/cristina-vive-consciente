@@ -39,19 +39,24 @@ export async function registerInvoicePayment(input: { id: number; paidOn: string
 }
 
 /**
- * Resto de cambios de estado. Salir de «Pagada» borra el cobro, así que exige `revertPayment`: una pantalla
- * desactualizada que reenvíe el estado antiguo no puede deshacer un cobro sin querer.
+ * Resto de cambios de estado. Una factura pagada ya no cambia de estado: sus datos de cobro se conservan.
  */
-export async function changeInvoiceStatus(id: number, from: InvoiceStatus, to: InvoiceStatus, revertPayment = false) {
+export async function changeInvoiceStatus(id: number, from: InvoiceStatus, to: InvoiceStatus) {
   if (to === "paid") throw new TRPCError({ code: "BAD_REQUEST", message: "Para marcarla como pagada usa «Registrar cobro»." });
-  if (from === "paid" && !revertPayment) {
-    throw new TRPCError({ code: "CONFLICT", message: "La factura tiene un cobro registrado. Recarga la página antes de cambiar su estado." });
-  }
+  if (from === "paid") throw new TRPCError({ code: "CONFLICT", message: "La factura está pagada: su estado ya no se puede cambiar." });
   const result = await (await db())
     .update(invoices)
-    .set({ status: to, ...(from === "paid" ? { paidAt: null, paymentMethod: null, paymentReference: null } : {}) })
+    .set({ status: to })
     .where(and(eq(invoices.id, id), eq(invoices.status, from)));
   if (!(result[0] as { affectedRows: number }).affectedRows) {
     throw new TRPCError({ code: "CONFLICT", message: "La factura ha cambiado mientras tanto. Recarga la página." });
   }
+}
+
+/**
+ * Tras enviar el correo: un borrador pasa a «Enviada». Si otra acción ya cambió el estado, se deja como está;
+ * el correo ha salido y eso no es un error.
+ */
+export async function markInvoiceSentByEmail(id: number) {
+  await (await db()).update(invoices).set({ status: "sent" }).where(and(eq(invoices.id, id), eq(invoices.status, "draft")));
 }

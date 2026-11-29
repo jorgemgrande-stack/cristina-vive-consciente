@@ -120,7 +120,7 @@ export default function FacturaDetalle() {
   const handleStatus = (next: "draft" | "sent" | "paid" | "cancelled") => {
     const current = invoiceData?.invoice.status;
     // «Pagada» no se guarda con el formulario: se abre el modal y el estado solo cambia al confirmar
-    if (next === "paid" && current !== "paid") {
+    if (next === "paid") {
       if (current === "sent" && form.status === "sent") openPayment();
       else if (current === "cancelled") toast.info("Una factura cancelada no admite cobros.");
       else toast.info("Primero emite la factura: cambia el estado a «Enviada», guarda y después registra el cobro.");
@@ -133,9 +133,8 @@ export default function FacturaDetalle() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const current = invoiceData!.invoice.status;
-    const changed = form.status !== current;
-    const revertPayment = changed && current === "paid";
-    if (revertPayment && !window.confirm("Se borrará el cobro registrado de esta factura. ¿Continuar?")) return;
+    // El estado de una pagada no se envía nunca (el desplegable está bloqueado)
+    const changed = current !== "paid" && form.status !== current;
     updateMutation.mutate({
       id,
       clientId: form.clientId || undefined,
@@ -144,7 +143,6 @@ export default function FacturaDetalle() {
       tax: form.tax || "0",
       total: form.total,
       status: changed ? form.status : undefined,
-      revertPayment,
       notes: form.notes || undefined,
       issuedAt: form.issuedDate ? new Date(form.issuedDate).getTime() : undefined,
       dueAt: form.dueDate ? new Date(form.dueDate).getTime() : undefined,
@@ -265,13 +263,17 @@ export default function FacturaDetalle() {
               aria-label="Estado"
               value={form.status}
               onChange={(e) => handleStatus(e.target.value as typeof form.status)}
-              className={inputClass}
+              disabled={inv.status === "paid"}
+              className={`${inputClass} disabled:bg-[oklch(0.97_0.006_85)] disabled:cursor-not-allowed`}
               style={{ borderRadius: 0 }}
             >
               {Object.entries(STATUS_CONFIG).map(([k, v]) => (
                 <option key={k} value={k}>{v.label}</option>
               ))}
             </select>
+            {inv.status === "paid" && (
+              <p className="mt-1 text-xs font-body text-[oklch(0.52_0.02_60)]">Una factura pagada no cambia de estado; sus datos de cobro se conservan.</p>
+            )}
           </div>
 
           {/* Cliente */}

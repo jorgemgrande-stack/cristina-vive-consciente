@@ -7,6 +7,7 @@ import { paymentTimestamp, todayInSpain } from "../shared/invoicePayment";
 
 const mail = vi.hoisted(() => ({ sendInvoiceEmail: vi.fn(async () => undefined) }));
 vi.mock("./email", async (original) => ({ ...(await original<object>()), ...mail }));
+vi.mock("./invoicePdf", () => ({ generateInvoicePdf: vi.fn(async () => Buffer.from("pdf")) }));
 
 describe("fecha de cobro", () => {
   const now = new Date("2026-11-29T23:30:00Z"); // en España ya es día 30
@@ -22,7 +23,7 @@ const URL = process.env.SITE_TEST_DATABASE_URL;
 const d = describe.runIf(!!URL && /(_test|test_)/.test(URL ?? ""));
 
 d("Registrar cobro de una factura", () => {
-  it("solo desde «Enviada», una sola vez, sin correos y sin tocar número ni importes", async () => {
+  it("una sola vez desde «Enviada», sin tocar número ni importes; la pagada no cambia y el envío no falla si otra acción se adelanta", async () => {
     process.env.DATABASE_URL = URL;
     const { crmRouter } = await import("./routers/crm");
     const dbm = await import("./db");
@@ -59,13 +60,14 @@ d("Registrar cobro de una factura", () => {
       await expect(admin.registerPayment({ ...pay, paidOn: "2026-02-11", method: "otro" })).rejects.toThrow(/ya figura como pagada/);
       expect(await row(id)).toMatchObject({ paidAt: paid.paidAt, paymentMethod: paid.paymentMethod, paymentReference: "Concepto 123" });
 
-      // Guardar la factura pagada sin tocar el estado conserva el cobro; una pantalla antigua no puede deshacerlo
+      // Guardar la factura pagada sin tocar el estado conserva el cobro
       await admin.update({ id, status: "paid", notes: "nota" });
-      await expect(admin.update({ id, status: "sent", notes: "pantalla vieja" })).rejects.toThrow(/cobro registrado/);
-      expect(await row(id)).toMatchObject({ status: "paid", notes: "nota", paymentMethod: paid.paymentMethod });
-      // Deshacerlo a propósito sí
-      await admin.update({ id, status: "sent", revertPayment: true });
-      expect(await row(id)).toMatchObject({ status: "sent", paidAt: null, paymentMethod: null, paymentReference: null });
+      // Ni el desplegable ni una pantalla desactualizada cambian el estado de una pagada
+      for (const status of ["draft", "sent", "cancelled"] as const) {
+        await expect(admin.update({ id, status, notes: "intento" })).rejects.toThrow(/está pagada/);
+      }
+      await expect(admin.update({ id, status: "sent", revertPayment: true } as any)).rejects.toThrow(/está pagada/);
+      expect(await row(id)).toMatchObject({ status: "paid", notes: "nota", paidAt: paid.paidAt, paymentMethod: paid.paymentMethod, paymentReference: "Concepto 123" });
 
       // Canceladas, fuera
       const cancelled = await make(2, { status: "cancelled" });
@@ -77,6 +79,19 @@ d("Registrar cobro de una factura", () => {
       await expect(admin.registerPayment({ ...pay, id: old })).rejects.toThrow(/ya figura como pagada/);
 
       expect(mail.sendInvoiceEmail).not.toHaveBeenCalled();
+
+      // ── El correo sale y, mientras tanto, otra acción ya ha cambiado la factura: el envío es un éxito ──
+      for (const [n, meanwhile, final] of [
+        [4, async (i: number) => admin.update({ id: i, status: "sent" }), "sent"],
+        [5, async (i: number) => { await admin.update({ id: i, status: "sent" }); await admin.registerPayment({ ...pay, id: i }); }, "paid"],
+        [6, async () => undefined, "sent"], // sin cambios por medio: el borrador queda emitido
+      ] as const) {
+        const draft = await make(n);
+        mail.sendInvoiceEmail.mockImplementationOnce(async () => { await meanwhile(draft); });
+        await expect(admin.sendByEmail({ id: draft })).resolves.toMatchObject({ success: true, sentTo: `${tag}@mail.test` });
+        expect((await row(draft)).status).toBe(final);
+      }
+      expect(mail.sendInvoiceEmail).toHaveBeenCalledTimes(3);
     } finally {
       await conn.delete(invoices).where(eq(invoices.clientId, c.insertId));
       await conn.delete(clients).where(eq(clients.id, c.insertId));

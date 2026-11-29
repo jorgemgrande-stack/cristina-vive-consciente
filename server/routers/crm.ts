@@ -74,7 +74,7 @@ import crypto from "crypto";
 import { deleteConsentsForClient, deleteSensitiveForClient, insertAudit } from "../clientCareDb";
 
 // Admin middleware
-import { changeInvoiceStatus, registerInvoicePayment } from "../invoiceStatus";
+import { changeInvoiceStatus, markInvoiceSentByEmail, registerInvoicePayment } from "../invoiceStatus";
 import { PAYMENT_METHOD_KEYS } from "../../shared/invoicePayment";
 
 const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
@@ -438,8 +438,6 @@ const invoicesRouter = router({
         notes: z.string().optional(),
         issuedAt: z.number().optional(),
         dueAt: z.number().optional(),
-        /** Confirma que se quiere deshacer un cobro registrado (salir de «Pagada») */
-        revertPayment: z.boolean().optional(),
         items: z
           .array(
             z.object({
@@ -453,11 +451,11 @@ const invoicesRouter = router({
       })
     )
     .mutation(async ({ input }) => {
-      const { id, items, status, revertPayment, ...data } = input;
+      const { id, items, status, ...data } = input;
       const current = await getInvoiceById(id);
       if (!current) throw new TRPCError({ code: "NOT_FOUND", message: "Factura no encontrada" });
       // El estado va primero: si no se admite, no se guarda nada más
-      if (status && status !== current.invoice.status) await changeInvoiceStatus(id, current.invoice.status, status, revertPayment);
+      if (status && status !== current.invoice.status) await changeInvoiceStatus(id, current.invoice.status, status);
       if (Object.values(data).some((v) => v !== undefined)) await updateInvoice(id, data);
       if (items !== undefined) {
         await replaceInvoiceItems(id, items);
@@ -521,9 +519,7 @@ const invoicesRouter = router({
       });
 
       // Marcar como enviada si estaba en borrador
-      if (invoice.status === "draft") {
-        await changeInvoiceStatus(input.id, "draft", "sent");
-      }
+      await markInvoiceSentByEmail(input.id);
 
       return { success: true, sentTo: toEmail };
     }),

@@ -50,9 +50,7 @@ export default function CRMFacturas() {
       else toast.info("Una factura cancelada no admite cobros.");
       return;
     }
-    const revertPayment = inv.status === "paid";
-    if (revertPayment && !window.confirm(`Se borrará el cobro registrado de la factura ${inv.invoiceNumber}. ¿Continuar?`)) return;
-    updateStatus.mutate({ id: inv.id, status: next as "draft" | "sent" | "cancelled", revertPayment });
+    updateStatus.mutate({ id: inv.id, status: next as "draft" | "sent" | "cancelled" });
   }
 
   const [sendingId, setSendingId] = useState<number | null>(null);
@@ -195,7 +193,9 @@ export default function CRMFacturas() {
                         value={inv.status}
                         onChange={(e) => handleStatusChange(row, e.target.value)}
                         aria-label={`Estado de la factura ${inv.invoiceNumber}`}
-                        className={`appearance-none text-[0.6rem] px-2 py-0.5 font-body uppercase tracking-wider cursor-pointer border-0 focus:outline-none ${sc.color}`}
+                        disabled={inv.status === "paid"}
+                        title={inv.status === "paid" ? "Una factura pagada no cambia de estado" : undefined}
+                        className={`appearance-none text-[0.6rem] px-2 py-0.5 font-body uppercase tracking-wider cursor-pointer disabled:cursor-default disabled:opacity-100 border-0 focus:outline-none ${sc.color}`}
                         style={{ borderRadius: 0 }}
                       >
                         {Object.entries(STATUS_CONFIG).map(([k, v]) => (
