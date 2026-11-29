@@ -7,11 +7,12 @@
 import { SITE_IMAGES } from "@/lib/siteImages";
 import { useLabels } from "@/lib/siteGlobal";
 import { useState } from "react";
-import { Mail, Phone, Clock, MapPin, Instagram, Send, Users, CheckCircle } from "lucide-react";
+import { Mail, Phone, Clock, MapPin, Send, Users, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "wouter";
 import Layout from "@/components/Layout";
 import PageHero from "@/components/PageHero";
+import SocialLinks from "@/components/site/SocialLinks";
 import { trpc } from "@/lib/trpc";
 
 const HERO = SITE_IMAGES.heroConsultas;
@@ -327,16 +328,7 @@ export default function Contacto() {
                 <p className="text-[oklch(0.28_0.025_55)] text-xs tracking-widest uppercase mb-4 font-body" style={{ fontWeight: 500 }}>
                   {L("contacto.info.follow")}
                 </p>
-                <a
-                  href="https://www.instagram.com/cristinaviveconsciente"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-[oklch(0.52_0.02_60)] hover:text-[oklch(0.52_0.08_148)] transition-colors duration-200 font-body"
-                  style={{ fontWeight: 300 }}
-                >
-                  <Instagram size={16} />
-                  <span className="text-sm">@cristinaviveconsciente</span>
-                </a>
+                <SocialLinks variant="contact" />
               </div>
             </div>
           </div>

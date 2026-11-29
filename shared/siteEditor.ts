@@ -404,6 +404,7 @@ export interface SiteGlobal {
     ctaUrl: string;
     instagram: string;
     facebook: string;
+    blogger: string;
     youtube: string;
     copyright: string;
     legalLinks: NavItem[];
@@ -447,8 +448,9 @@ export const DEFAULT_GLOBAL: SiteGlobal = {
     contactLine: "Consultas por cita previa",
     ctaLabel: "Reservar consulta",
     ctaUrl: "/consultas",
-    instagram: "",
-    facebook: "",
+    instagram: "https://www.instagram.com/cristina.viveconsciente/",
+    facebook: "https://www.facebook.com/cristina.battistelli.75/",
+    blogger: "https://cristinaviveconsciente.blogspot.com/2022/07/?m=1",
     youtube: "",
     copyright: "BION — Cristina Vive Consciente. Todos los derechos reservados.",
     legalLinks: [{ label: "Privacidad", url: "/privacidad" }, { label: "Cookies", url: "/politica-de-cookies" }],

@@ -5,23 +5,14 @@
  */
 
 import { Link } from "wouter";
-import { Facebook, Instagram, Mail, Phone, Youtube } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { OPEN_COOKIE_SETTINGS_EVENT } from "@/lib/consent";
 import { useSiteGlobal } from "@/lib/siteGlobal";
 import SiteLink from "@/components/site/SiteLink";
-
-const SOCIAL_BTN =
-  "w-9 h-9 border border-[oklch(0.38_0.02_55)] flex items-center justify-center text-[oklch(0.72_0.06_60)] hover:border-[oklch(0.52_0.08_148)] hover:text-[oklch(0.52_0.08_148)] transition-all duration-300";
+import SocialLinks from "@/components/site/SocialLinks";
 
 export default function Footer() {
   const { footer, identity } = useSiteGlobal();
-  const social = [
-    { url: footer.instagram, label: "Instagram", icon: <Instagram size={15} /> },
-    { url: footer.facebook, label: "Facebook", icon: <Facebook size={15} /> },
-    { url: footer.youtube, label: "YouTube", icon: <Youtube size={15} /> },
-    ...(footer.contactEmail ? [{ url: `mailto:${footer.contactEmail}`, label: "Email", icon: <Mail size={15} /> }] : []),
-  ].filter((s) => s.url);
-
   return (
     <footer className="bg-[oklch(0.18_0.018_55)] text-[oklch(0.88_0.015_75)]">
       {/* Main Footer */}
@@ -46,15 +37,7 @@ export default function Footer() {
               </p>
             )}
 
-            {social.length > 0 && (
-              <div className="flex items-center gap-3">
-                {social.map((s) => (
-                  <SiteLink key={s.label} href={s.url} className={SOCIAL_BTN} aria-label={s.label}>
-                    {s.icon}
-                  </SiteLink>
-                ))}
-              </div>
-            )}
+            <SocialLinks variant="footer" />
           </div>
 
           {/* Columnas de enlaces */}

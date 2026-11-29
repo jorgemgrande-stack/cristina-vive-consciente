@@ -126,6 +126,7 @@ export default function WebAjustes() {
           <div className="grid sm:grid-cols-3 gap-3">
             <Text label="Instagram (https://…)" value={f.instagram} onChange={(v) => set((x) => ({ ...x, footer: { ...x.footer, instagram: v } }))} />
             <Text label="Facebook (https://…)" value={f.facebook} onChange={(v) => set((x) => ({ ...x, footer: { ...x.footer, facebook: v } }))} />
+            <Text label="Blogger (https://…)" value={f.blogger} onChange={(v) => set((x) => ({ ...x, footer: { ...x.footer, blogger: v } }))} />
             <Text label="YouTube (https://…)" value={f.youtube} onChange={(v) => set((x) => ({ ...x, footer: { ...x.footer, youtube: v } }))} />
           </div>
           <Text label="Texto del copyright (tras «© año»)" value={f.copyright} onChange={(v) => set((x) => ({ ...x, footer: { ...x.footer, copyright: v } }))} />
