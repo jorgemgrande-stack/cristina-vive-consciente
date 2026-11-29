@@ -99,6 +99,11 @@ describe("ajustes globales", () => {
     const g = normalizeGlobal(undefined);
     expect(g.header.nav.map((n) => n.url)).toEqual(DEFAULT_GLOBAL.header.nav.map((n) => n.url));
     expect(g.identity.logoUrl).toBe("/logo-bion.png");
+    expect(g.footer).toMatchObject({
+      instagram: "https://www.instagram.com/cristina.viveconsciente/",
+      facebook: "https://www.facebook.com/cristina.battistelli.75/",
+      blogger: "https://cristinaviveconsciente.blogspot.com/2022/07/?m=1",
+    });
   });
   it("sanea enlaces del menú y redes y limita el número de teléfono a cifras", () => {
     const g = normalizeGlobal({
@@ -108,7 +113,8 @@ describe("ajustes globales", () => {
       labels: { "booking.submit": "Reserva", "mala clave!": "x" },
     });
     expect(g.header.nav).toEqual([{ label: "Bien", url: "/a" }]);
-    expect(g.footer.instagram).toBe("");
+    expect(g.footer.instagram).toBe(DEFAULT_GLOBAL.footer.instagram);
+    expect(g.footer.blogger).toBe(DEFAULT_GLOBAL.footer.blogger);
     expect(g.footer.facebook).toBe("https://facebook.com/x");
     expect(g.whatsapp.number).toBe("34657165343");
     expect(g.labels).toEqual({ "booking.submit": "Reserva" });
