@@ -324,6 +324,9 @@ export const invoices = mysqlTable("invoices", {
   issuedAt: bigint("issuedAt", { mode: "number" }).notNull(),
   dueAt: bigint("dueAt", { mode: "number" }),
   paidAt: bigint("paidAt", { mode: "number" }),
+  /** Cobro recibido fuera del CRM (shared/invoicePayment.ts). NULL en facturas sin cobrar o cobradas antes de la 0037 */
+  paymentMethod: varchar("paymentMethod", { length: 20 }),
+  paymentReference: varchar("paymentReference", { length: 500 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   createdBy: int("createdBy"),

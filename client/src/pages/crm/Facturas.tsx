@@ -4,10 +4,12 @@
 
 import { useState } from "react";
 import { Link } from "wouter";
-import { Plus, FileText, ChevronDown, ArrowRight, Download, Send, Trash2, AlertTriangle } from "lucide-react";
+import { Plus, FileText, ChevronDown, ArrowRight, Download, Send, Trash2, AlertTriangle, Banknote } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import CRMLayout from "@/components/CRMLayout";
+import RegisterPaymentModal, { type PayableInvoice } from "@/components/RegisterPaymentModal";
+import { formatPaymentDate, paymentMethodLabel } from "@shared/invoicePayment";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   draft: { label: "Borrador", color: "bg-gray-100 text-gray-600" },
@@ -25,7 +27,31 @@ export default function CRMFacturas() {
 
   const updateStatus = trpc.crm.invoices.update.useMutation({
     onSuccess: () => refetch(),
+    onError: (err) => { toast.error(err.message); refetch(); },
   });
+
+  const [paying, setPaying] = useState<PayableInvoice | null>(null);
+  type Row = NonNullable<typeof invoices>[number];
+  const openPayment = ({ invoice: inv, client }: Row) =>
+    setPaying({
+      id: inv.id,
+      invoiceNumber: inv.invoiceNumber,
+      clientName: client ? `${client.firstName} ${client.lastName}` : "—",
+      total: inv.total,
+      notedPaidAt: inv.paidAt,
+    });
+
+  /** «Pagada» no se aplica desde el desplegable: se abre el modal y el estado solo cambia al confirmar */
+  function handleStatusChange(row: Row, next: string) {
+    const { invoice: inv } = row;
+    if (next === "paid") {
+      if (inv.status === "sent") openPayment(row);
+      else if (inv.status === "draft") toast.info("Primero emite la factura (estado «Enviada») y después registra el cobro.");
+      else toast.info("Una factura cancelada no admite cobros.");
+      return;
+    }
+    updateStatus.mutate({ id: inv.id, status: next as "draft" | "sent" | "cancelled" });
+  }
 
   const [sendingId, setSendingId] = useState<number | null>(null);
   const sendByEmail = trpc.crm.invoices.sendByEmail.useMutation({
@@ -115,7 +141,8 @@ export default function CRMFacturas() {
           </div>
         ) : (
           <div className="divide-y divide-[oklch(0.96_0.006_80)]">
-            {invoices.map(({ invoice: inv, client }) => {
+            {invoices.map((row) => {
+              const { invoice: inv, client } = row;
               const sc = STATUS_CONFIG[inv.status] ?? STATUS_CONFIG.draft;
               return (
                 <div
@@ -160,12 +187,15 @@ export default function CRMFacturas() {
                   </p>
 
                   {/* Status */}
-                  <div className="hidden md:flex items-center">
-                    <div className="relative">
+                  <div className="flex flex-col items-start justify-center gap-1">
+                    <div className="relative hidden md:block">
                       <select
                         value={inv.status}
-                        onChange={(e) => updateStatus.mutate({ id: inv.id, status: e.target.value as any })}
-                        className={`appearance-none text-[0.6rem] px-2 py-0.5 font-body uppercase tracking-wider cursor-pointer border-0 focus:outline-none ${sc.color}`}
+                        onChange={(e) => handleStatusChange(row, e.target.value)}
+                        aria-label={`Estado de la factura ${inv.invoiceNumber}`}
+                        disabled={inv.status === "paid"}
+                        title={inv.status === "paid" ? "Una factura pagada no cambia de estado" : undefined}
+                        className={`appearance-none text-[0.6rem] px-2 py-0.5 font-body uppercase tracking-wider cursor-pointer disabled:cursor-default disabled:opacity-100 border-0 focus:outline-none ${sc.color}`}
                         style={{ borderRadius: 0 }}
                       >
                         {Object.entries(STATUS_CONFIG).map(([k, v]) => (
@@ -173,6 +203,21 @@ export default function CRMFacturas() {
                         ))}
                       </select>
                     </div>
+                    {inv.status === "paid" && (
+                      <p className="text-[0.65rem] leading-snug text-[oklch(0.52_0.02_60)] font-body" data-testid="payment-summary">
+                        <span className="md:hidden">Pagada · </span>
+                        {formatPaymentDate(inv.paidAt) ?? "Sin fecha"} · {paymentMethodLabel(inv.paymentMethod) ?? "Sin forma de pago"}
+                      </p>
+                    )}
+                    {inv.status === "sent" && (
+                      <button
+                        type="button"
+                        onClick={() => openPayment(row)}
+                        className="inline-flex items-center gap-1 min-h-8 text-[0.65rem] uppercase tracking-wider font-body text-[oklch(0.38_0.07_148)] hover:underline"
+                      >
+                        <Banknote size={12} /> Registrar cobro
+                      </button>
+                    )}
                   </div>
 
                   {/* Actions */}
@@ -233,6 +278,8 @@ export default function CRMFacturas() {
           </div>
         )}
       </div>
+
+      {paying && <RegisterPaymentModal invoice={paying} onClose={() => setPaying(null)} onRegistered={refetch} />}
 
       {/* Delete confirm modal */}
       {confirmDelete && (
