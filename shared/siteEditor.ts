@@ -66,6 +66,10 @@ export const CONNECTED_SOURCES = [
   { value: "masajes", label: "Listado de masajes", note: "Datos de Servicios" },
   { value: "sistemas_agua", label: "Catálogo de sistemas de agua", note: "Datos de Agua → Productos" },
   { value: "aceites", label: "Catálogo de aceites esenciales", note: "Datos de Aceites → Productos" },
+  { value: "carrusel_consultas", label: "Carrusel de consultas", note: "Datos de Servicios" },
+  { value: "carrusel_masajes", label: "Carrusel de masajes", note: "Datos de Servicios" },
+  { value: "carrusel_agua", label: "Carrusel de máquinas de agua", note: "Datos de Agua → Productos" },
+  { value: "carrusel_aceites", label: "Carrusel de aceites esenciales", note: "Datos de Aceites → Productos" },
   { value: "guias", label: "Guías digitales (ebooks)", note: "Datos de Ebooks" },
   { value: "recomendados", label: "Productos recomendados", note: "Datos de Afiliados" },
   { value: "blog", label: "Listado del blog", note: "Artículos publicados" },
@@ -492,6 +496,7 @@ export interface GlobalContent { v: 1; global: SiteGlobal }
 export const GLOBAL_KEY = "global";
 export interface PageDef { docKey: string; label: string; kind: "page" | "template"; /** Ruta pública para abrir y previsualizar (ejemplo en plantillas) */ route: string; sitemap: boolean; note?: string }
 export const SYSTEM_PAGES: readonly PageDef[] = [
+  { docKey: "/servicios", label: "Servicios", kind: "page", route: "/servicios", sitemap: true },
   { docKey: "/", label: "Portada", kind: "page", route: "/", sitemap: true },
   { docKey: "/consultas", label: "Consultas", kind: "page", route: "/consultas", sitemap: true },
   { docKey: "/masajes", label: "Masajes", kind: "page", route: "/masajes", sitemap: true },

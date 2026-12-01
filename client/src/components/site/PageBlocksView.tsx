@@ -22,6 +22,7 @@ import Consultas from "@/pages/Consultas";
 import Masajes from "@/pages/Masajes";
 import SistemasAgua from "@/pages/SistemasAgua";
 import OilCatalog from "@/components/oils/OilCatalog";
+import ServiceCarousel from "./ServiceCarousel";
 import { OilOrdersBlock, ResourcesBlock, ServiceOfferBlock } from "./OfferBlocks";
 import { aceitesBlocks } from "@shared/aceitesPage";
 import GuiasDigitales from "@/pages/GuiasDigitales";
@@ -256,6 +257,10 @@ function Connected({ b, detail, inEditor }: { b: BlockOf<"connected">; detail: D
   const d = b.data;
   const wrap = (node: ReactNode, hideHero = true) => <EmbedProvider hideHero={hideHero}>{node}</EmbedProvider>;
   switch (d.source) {
+    case "carrusel_consultas":
+    case "carrusel_masajes":
+    case "carrusel_agua":
+    case "carrusel_aceites": return <ServiceCarousel data={d} source={d.source} />;
     case "consultas": return wrap(<Consultas />);
     case "masajes": return wrap(<Masajes />);
     case "sistemas_agua": return wrap(<SistemasAgua />);

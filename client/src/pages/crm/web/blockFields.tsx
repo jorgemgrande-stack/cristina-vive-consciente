@@ -309,7 +309,8 @@ export function ContentFields({ block, onChange, detailKind }: { block: PageBloc
   const data = block.data as unknown as Record<string, unknown>;
   const isSlideshow = block.type === "connected" && data.source === "home_slideshow";
   const isOils = block.type === "connected" && data.source === "aceites";
-  const defs = [...BLOCK_FIELDS[block.type], ...(isSlideshow ? SLIDESHOW_FIELDS : []), ...(isOils ? OILS_FIELDS : [])];
+  const isServiceCarousel = block.type === "connected" && typeof data.source === "string" && data.source.startsWith("carrusel_");
+  const defs = [...BLOCK_FIELDS[block.type], ...(isSlideshow ? SLIDESHOW_FIELDS : []), ...(isOils || isServiceCarousel ? OILS_FIELDS : [])];
   const note = block.type === "connected" ? CONNECTED_SOURCES.find((s) => s.value === data.source)?.note : null;
   return (
     <div className="space-y-4">
