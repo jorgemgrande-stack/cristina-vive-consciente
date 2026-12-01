@@ -4,11 +4,12 @@
 
 import { useState } from "react";
 import { Link } from "wouter";
-import { Plus, FileText, ChevronDown, ArrowRight, Download, Send, Trash2, AlertTriangle, Banknote } from "lucide-react";
+import { Plus, FileText, ChevronDown, ArrowRight, Download, Send, Trash2, AlertTriangle, Banknote, Pencil } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import CRMLayout from "@/components/CRMLayout";
 import RegisterPaymentModal, { type PayableInvoice } from "@/components/RegisterPaymentModal";
+import EditInvoiceModal from "@/components/EditInvoiceModal";
 import { formatPaymentDate, paymentMethodLabel } from "@shared/invoicePayment";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
@@ -31,6 +32,7 @@ export default function CRMFacturas() {
   });
 
   const [paying, setPaying] = useState<PayableInvoice | null>(null);
+  const [editing, setEditing] = useState<{ id: number; invoiceNumber: string } | null>(null);
   type Row = NonNullable<typeof invoices>[number];
   const openPayment = ({ invoice: inv, client }: Row) =>
     setPaying({
@@ -222,6 +224,16 @@ export default function CRMFacturas() {
 
                   {/* Actions */}
                   <div className="flex items-center gap-1.5">
+                    {/* Editar */}
+                    <button
+                      type="button"
+                      onClick={() => setEditing({ id: inv.id, invoiceNumber: inv.invoiceNumber })}
+                      className="w-7 h-7 flex items-center justify-center bg-[oklch(0.97_0.006_85)] text-[oklch(0.38_0.02_55)] hover:bg-[oklch(0.52_0.08_148)]/10 hover:text-[oklch(0.52_0.08_148)] transition-colors"
+                      title="Editar factura"
+                      aria-label={`Editar la factura ${inv.invoiceNumber}`}
+                    >
+                      <Pencil size={13} />
+                    </button>
                     {/* Descargar PDF */}
                     <a
                       href={`/api/invoices/${inv.id}/pdf`}
@@ -278,6 +290,25 @@ export default function CRMFacturas() {
           </div>
         )}
       </div>
+
+      {editing && (
+        <EditInvoiceModal
+          id={editing.id}
+          invoiceNumber={editing.invoiceNumber}
+          onClose={() => setEditing(null)}
+          onSaved={refetch}
+          onRequestPayment={({ invoice: inv, client }) => {
+            setEditing(null);
+            setPaying({
+              id: inv.id,
+              invoiceNumber: inv.invoiceNumber,
+              clientName: client ? `${client.firstName} ${client.lastName}` : "—",
+              total: inv.total,
+              notedPaidAt: inv.paidAt,
+            });
+          }}
+        />
+      )}
 
       {paying && <RegisterPaymentModal invoice={paying} onClose={() => setPaying(null)} onRegistered={refetch} />}
 
