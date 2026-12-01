@@ -70,6 +70,7 @@ export const CONNECTED_SOURCES = [
   { value: "carrusel_masajes", label: "Carrusel de masajes", note: "Datos de Servicios" },
   { value: "carrusel_agua", label: "Carrusel de máquinas de agua", note: "Datos de Agua → Productos" },
   { value: "carrusel_aceites", label: "Carrusel de aceites esenciales", note: "Datos de Aceites → Productos" },
+  { value: "carrusel_ebooks", label: "Carrusel de ebooks", note: "Datos de Ebooks" },
   { value: "guias", label: "Guías digitales (ebooks)", note: "Datos de Ebooks" },
   { value: "recomendados", label: "Productos recomendados", note: "Datos de Afiliados" },
   { value: "blog", label: "Listado del blog", note: "Artículos publicados" },
