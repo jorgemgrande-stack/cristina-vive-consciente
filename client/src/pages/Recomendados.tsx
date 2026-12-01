@@ -207,9 +207,11 @@ export default function Recomendados() {
             </p>
             <div className="inline-flex items-start gap-2.5 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 text-left">
               <Star size={14} className="text-amber-400 flex-shrink-0 mt-0.5" />
-              <p className="text-xs text-amber-700 leading-relaxed">
-                <strong>Transparencia:</strong> Algunos enlaces son de afiliado. Esto no supone ningún coste adicional para ti y me ayuda a mantener este espacio. Solo recomiendo lo que confío plenamente.
-              </p>
+              <div className="space-y-2 text-xs text-amber-700 leading-relaxed">
+                <p><strong>Transparencia:</strong></p>
+                <p>Algunos de los enlaces de esta sección son enlaces de afiliación. Si realizas una compra a través de ellos, puedo recibir una pequeña comisión sin que ello suponga ningún coste adicional para ti.</p>
+                <p>En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.</p>
+              </div>
             </div>
           </div>
         </div>
