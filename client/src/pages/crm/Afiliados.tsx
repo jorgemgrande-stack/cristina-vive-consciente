@@ -211,15 +211,17 @@ export default function Afiliados() {
                             {/* Acciones */}
                             <td className="px-4 py-3">
                               <div className="flex items-center justify-end gap-1">
-                                <a
-                                  href={product.affiliateUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="p-1.5 text-stone-400 hover:text-stone-600 rounded"
-                                  title="Ver enlace afiliado"
-                                >
-                                  <ExternalLink size={14} />
-                                </a>
+                                {product.affiliateUrl && (
+                                  <a
+                                    href={product.affiliateUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-1.5 text-stone-400 hover:text-stone-600 rounded"
+                                    title="Ver enlace afiliado"
+                                  >
+                                    <ExternalLink size={14} />
+                                  </a>
+                                )}
                                 <button
                                   onClick={() => toggleMutation.mutate({ id: product.id })}
                                   className="p-1.5 text-stone-400 hover:text-stone-600 rounded"
