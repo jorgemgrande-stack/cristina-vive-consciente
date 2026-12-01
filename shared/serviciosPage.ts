@@ -1,5 +1,8 @@
 import { createBlock, DEFAULT_BLOCK_STYLE, type PageContent } from "./siteEditor";
 
+export const HOME_SERVICES_ANCHOR = "mis-servicios";
+export const HOME_SERVICES_LINK = `#${HOME_SERVICES_ANCHOR}`;
+
 export const SERVICE_CAROUSELS = {
   carrusel_consultas: {
     title: "Consultas",

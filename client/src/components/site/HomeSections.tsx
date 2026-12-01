@@ -11,6 +11,8 @@ import { trpc } from "@/lib/trpc";
 import { ebookPath, matchesEbookSlug } from "@shared/ebookPage";
 import { formatEurosFixed } from "@shared/orders";
 import { PRINTED_STORY_EBOOK_SLUG, PRINTED_STORY_PRICE_CENTS } from "@shared/printedStory";
+import { HOME_SERVICES_LINK } from "@shared/serviciosPage";
+import SiteLink from "./SiteLink";
 
 const HERO_IMG = SITE_IMAGES.heroMain;
 const BLOG_FALLBACK = "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&q=80";
@@ -18,7 +20,7 @@ const BLOG_FALLBACK = "https://images.unsplash.com/photo-1506126613408-eca07ce68
 export interface HomeSlideshowText { eyebrow: string; title: string; subtitle: string; primaryLabel: string; secondaryLabel: string; secondaryUrl: string }
 export const HOME_SLIDESHOW_DEFAULTS: HomeSlideshowText = {
   eyebrow: "Consulta naturópata", title: "VIVE CONSCIENTE", subtitle: "Diseño hojas de ruta personalizadas para tu salud.",
-  primaryLabel: "Reservar consulta", secondaryLabel: "Conoce Servicios", secondaryUrl: "/servicios",
+  primaryLabel: "Reservar consulta", secondaryLabel: "Conoce Servicios", secondaryUrl: HOME_SERVICES_LINK,
 };
 
 /** El cuento permanece visible mientras cambian las imágenes de la cabecera. */
@@ -182,13 +184,13 @@ export function HomeSlideshow({ eyebrow, title, subtitle, primaryLabel, secondar
                 {primaryLabel}
                 <ArrowRight size={14} />
               </button>
-              <Link
-                href={secondaryUrl === "/consultas" && /^conocer? servicios$/i.test(secondaryLabel.trim()) ? "/servicios" : secondaryUrl}
+              <SiteLink
+                href={(secondaryUrl === "/consultas" || secondaryUrl === "/servicios") && /^conocer? (?:mis )?servicios$/i.test(secondaryLabel.trim()) ? HOME_SERVICES_LINK : secondaryUrl}
                 className="inline-flex items-center gap-2 px-7 py-3.5 border border-white/60 text-white text-xs tracking-widest uppercase font-medium hover:bg-white/10 transition-all duration-350 font-body no-underline"
                 style={{ borderRadius: 0, letterSpacing: "0.1em" }}
               >
                 {secondaryLabel}
-              </Link>
+              </SiteLink>
             </div>
           </div>
           <HomeStoryOffer />
