@@ -10,6 +10,7 @@ import { SITE_IMAGES } from "../client/src/lib/siteImages";
 import { createBlock, type BlockDataMap, type BlockStyle, type BlockType, type PageBlock, type PageContent } from "../shared/siteEditor";
 import { normalizePageContent } from "./siteContent";
 import { cookiesHtml, privacyHtml } from "./legalMigration";
+import { serviciosContent } from "../shared/serviciosPage";
 import { FICHA_SECTIONS } from "../shared/fichaSections";
 import { ACEITES_SEO, aceitesBlocks } from "../shared/aceitesPage";
 
@@ -29,7 +30,7 @@ const SITE_SEO = seo("Cristina Vive Consciente — Bienestar Holístico Natural"
 const HOME: PageBlock[] = [
   conn("home-slideshow", "home_slideshow", {
     eyebrow: "Consulta naturópata", title: "VIVE CONSCIENTE", intro: "Diseño hojas de ruta personalizadas para tu salud.",
-    buttonLabel: "Reservar consulta", secondaryLabel: "Conocer servicios", secondaryUrl: "/consultas",
+    buttonLabel: "Reservar consulta", secondaryLabel: "Conoce Servicios", secondaryUrl: "/servicios",
   }),
   B("home-strip", "text", { html: "<p><strong>Comprensión del síntoma · Entorno y salud ambiental · Educación para la salud · Guías y recursos</strong></p>", align: "center" }, { background: "brand", padTop: "s", padBottom: "s", align: "center" }),
   conn("home-masajes", "home_masajes"),
@@ -95,6 +96,7 @@ function ficha(kind: string): PageBlock[] {
 
 const PAGES: Record<string, { seo: ReturnType<typeof seo>; blocks: PageBlock[] }> = {
   "/": { seo: SITE_SEO, blocks: HOME },
+  "/servicios": serviciosContent(),
   "/consultas": { seo: SITE_SEO, blocks: [
     hero("hero", { eyebrow: "Salud consciente", title: "Consultas", subtitle: "Regularmente visita esta sección para descubrir nuevas consultas y asesorías dentro del marco de la salud consciente.", imageUrl: SITE_IMAGES.heroConsultas, imageAlt: "Consultas" }),
     conn("listado", "consultas"),

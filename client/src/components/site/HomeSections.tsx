@@ -18,7 +18,7 @@ const BLOG_FALLBACK = "https://images.unsplash.com/photo-1506126613408-eca07ce68
 export interface HomeSlideshowText { eyebrow: string; title: string; subtitle: string; primaryLabel: string; secondaryLabel: string; secondaryUrl: string }
 export const HOME_SLIDESHOW_DEFAULTS: HomeSlideshowText = {
   eyebrow: "Consulta naturópata", title: "VIVE CONSCIENTE", subtitle: "Diseño hojas de ruta personalizadas para tu salud.",
-  primaryLabel: "Reservar consulta", secondaryLabel: "Conocer servicios", secondaryUrl: "/consultas",
+  primaryLabel: "Reservar consulta", secondaryLabel: "Conoce Servicios", secondaryUrl: "/servicios",
 };
 
 /** El cuento permanece visible mientras cambian las imágenes de la cabecera. */
@@ -183,7 +183,7 @@ export function HomeSlideshow({ eyebrow, title, subtitle, primaryLabel, secondar
                 <ArrowRight size={14} />
               </button>
               <Link
-                href={secondaryUrl}
+                href={secondaryUrl === "/consultas" && /^conocer? servicios$/i.test(secondaryLabel.trim()) ? "/servicios" : secondaryUrl}
                 className="inline-flex items-center gap-2 px-7 py-3.5 border border-white/60 text-white text-xs tracking-widest uppercase font-medium hover:bg-white/10 transition-all duration-350 font-body no-underline"
                 style={{ borderRadius: 0, letterSpacing: "0.1em" }}
               >

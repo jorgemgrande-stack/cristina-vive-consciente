@@ -24,6 +24,7 @@ interface SitemapEntry {
 
 const STATIC_PAGES: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: 1.0 },
+  { path: "/servicios", changefreq: "monthly", priority: 0.9 },
   { path: "/consultas", changefreq: "monthly", priority: 0.9 },
   { path: "/masajes", changefreq: "monthly", priority: 0.9 },
   { path: "/sistemas-agua", changefreq: "monthly", priority: 0.8 },

@@ -15,6 +15,7 @@ import CmsRoute from "./components/site/CmsRoute";
 
 // Public Pages
 import Home from "./pages/Home";
+import ServiciosPublicos from "./pages/ServiciosPublicos";
 import Consultas from "./pages/Consultas";
 import Masajes from "./pages/Masajes";
 import SistemasAgua from "./pages/SistemasAgua";
@@ -96,6 +97,7 @@ function Router() {
     <Switch>
       {/* ── Public ── */}
       <Route path="/">{() => <CmsRoute legacy={Home} />}</Route>
+      <Route path="/servicios">{() => <CmsRoute legacy={ServiciosPublicos} />}</Route>
       <Route path="/consultas">{() => <CmsRoute legacy={Consultas} />}</Route>
       <Route path="/consultas/:slug">{() => <CmsRoute legacy={ConsultaDetalle} />}</Route>
       <Route path="/masajes">{() => <CmsRoute legacy={Masajes} />}</Route>
