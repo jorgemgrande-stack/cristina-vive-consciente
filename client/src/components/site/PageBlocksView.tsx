@@ -10,6 +10,7 @@ import { ArrowRight, ChevronDown, Clock, Droplets, Flower2, Hand, Heart, Leaf, M
 import { cssUrl, type BlockOf, type BlockStyle, type PageBlock, DEFAULT_BLOCK_STYLE, sectionColumnCount } from "@shared/siteEditor";
 import { trpc } from "@/lib/trpc";
 import SiteLink from "./SiteLink";
+import { HOME_SERVICES_ANCHOR } from "@shared/serviciosPage";
 import { actionName } from "@shared/siteActions";
 import { dispatchSiteAction } from "@/lib/siteActions";
 import { FICHA_REGISTRY } from "./detail";
@@ -88,7 +89,7 @@ export function PreviewShield({ children, active }: { children: ReactNode; activ
 
 const PAD: Record<string, string> = { "0": "0px", s: "24px", m: "48px", l: "80px", xl: "112px" };
 
-function BlockFrame({ block, children, inEditor }: { block: PageBlock; children: ReactNode; inEditor?: boolean }) {
+function BlockFrame({ block, children, inEditor, fallbackAnchor }: { block: PageBlock; children: ReactNode; inEditor?: boolean; fallbackAnchor?: string }) {
   const st: BlockStyle = { ...DEFAULT_BLOCK_STYLE, ...(block.style ?? {}) };
   const cls = ["cvc-block"];
   if (st.mobileSpacing === "less") cls.push("cvc-less");
@@ -106,7 +107,7 @@ function BlockFrame({ block, children, inEditor }: { block: PageBlock; children:
   if (st.background === "image" && st.bgImage) style.backgroundImage = `url("${cssUrl(st.bgImage)}")`;
   const width = st.contentWidth !== "auto" ? `cvc-w-${st.contentWidth}` : "";
   return (
-    <div id={st.anchor || undefined} className={cls.join(" ")} style={style} data-block-id={block.id} data-block-type={block.type}>
+    <div id={st.anchor || fallbackAnchor} className={cls.join(" ")} style={style} data-block-id={block.id} data-block-type={block.type}>
       {st.background === "image" && st.bgImage && <div className={`cvc-overlay cvc-overlay-${st.overlay}`} />}
       <div className={`relative ${width}`}>{children}</div>
     </div>
@@ -320,7 +321,8 @@ export interface ViewCtx {
 }
 
 export function BlockView({ block, ctx, wrapper }: { block: PageBlock; ctx: ViewCtx; wrapper?: (b: PageBlock, node: ReactNode) => ReactNode }) {
-  return <BlockFrame block={block} inEditor={ctx.inEditor}>{renderInner(block, ctx, wrapper)}</BlockFrame>;
+  const fallbackAnchor = ctx.path === "/" && block.id === "home-servicios-intro" ? HOME_SERVICES_ANCHOR : undefined;
+  return <BlockFrame block={block} inEditor={ctx.inEditor} fallbackAnchor={fallbackAnchor}>{renderInner(block, ctx, wrapper)}</BlockFrame>;
 }
 
 function renderInner(block: PageBlock, ctx: ViewCtx, wrapper?: (b: PageBlock, node: ReactNode) => ReactNode): ReactNode {

@@ -14,6 +14,7 @@ import HomeMasajes from "@/components/HomeMasajes";
 import { HomeSlideshow, HomeWater, HomeBlog, HOME_SLIDESHOW_DEFAULTS } from "@/components/site/HomeSections";
 import { HomeGuias } from "@/components/site/HomeGuias";
 import { trpc } from "@/lib/trpc";
+import { HOME_SERVICES_ANCHOR } from "@shared/serviciosPage";
 
 const CONSULTAS_IMG = SITE_IMAGES.heroConsultas;
 const MASAJES_IMG = SITE_IMAGES.heroMasajes;
@@ -126,7 +127,7 @@ export default function Home() {
       <HomeMasajes />
 
       {/* ── SERVICES ─────────────────────────────────────────── */}
-      <section className="section-padding bg-[oklch(0.985_0.006_85)]">
+      <section id={HOME_SERVICES_ANCHOR} className="section-padding scroll-mt-24 md:scroll-mt-28 bg-[oklch(0.985_0.006_85)]">
         <div className="container">
           {/* Section Header */}
           <div className="max-w-lg mb-16">
