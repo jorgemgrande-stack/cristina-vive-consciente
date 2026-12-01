@@ -16,7 +16,7 @@ import PromoBanner from "@/components/site/PromoBanner";
 import { useSiteAction } from "@/lib/siteActions";
 
 
-export default function Header({ sticky = false }: { sticky?: boolean }) {
+export default function Header({ inFlow = false }: { inFlow?: boolean }) {
   const site = useSiteGlobal();
   const LOGO_URL = site.identity.logoUrl;
   const LOGO_ALT = site.identity.logoAlt;
@@ -49,7 +49,7 @@ export default function Header({ sticky = false }: { sticky?: boolean }) {
   return (
     <>
       <header
-        className={`${sticky ? "sticky" : "fixed"} top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        className={`${inFlow ? "relative" : "fixed inset-x-0 top-0"} z-50 transition-all duration-500 ${
           solidBg
             ? "bg-[oklch(0.985_0.006_85)] shadow-[0_1px_0_oklch(0.88_0.015_75)]"
             : "bg-transparent"
