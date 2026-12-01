@@ -107,7 +107,7 @@ async function startServer() {
   setInterval(() => { void processPromoEmails().catch((e) => console.error("[promoEmails] bandeja", e)); }, 60_000);
 
   // ─── Factura PDF ─────────────────────────────────────────────────────────────
-  // GET /api/invoices/:id/pdf — descarga la factura como PDF (solo admin)
+  // GET /api/invoices/:id/pdf — descarga la factura como PDF; con ?ver=1 se muestra en pantalla (solo admin)
   app.get("/api/invoices/:id/pdf", async (req: any, res: any) => {
     try {
       // Verificar sesión usando el SDK (mismo mecanismo que tRPC)
@@ -120,7 +120,8 @@ async function startServer() {
       if (isNaN(id)) return res.status(400).json({ error: "ID inválido" });
       const pdfBuffer = await generateInvoicePdf(id);
       res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", `attachment; filename="factura-${id}.pdf"`);
+      res.setHeader("Content-Disposition", `${req.query.ver ? "inline" : "attachment"}; filename="factura-${id}.pdf"`);
+      res.setHeader("Cache-Control", "private, no-store"); // una factura editada se ve al momento
       res.setHeader("Content-Length", pdfBuffer.length);
       return res.end(pdfBuffer);
     } catch (err: any) {

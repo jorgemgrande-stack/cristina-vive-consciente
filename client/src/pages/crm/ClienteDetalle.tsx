@@ -1,6 +1,6 @@
 /**
  * CRM ClienteDetalle — Ficha integral del cliente (pensada primero para móvil)
- * Pestañas: Resumen · Sesiones · Citas · Notas · Primera visita (protegida) · Acompañamiento (protegido, oculto si no se usa)
+ * Pestañas: Resumen · Sesiones · Citas · Notas · Facturas · Primera visita (protegida) · Acompañamiento (protegido, oculto si no se usa)
  */
 
 import { useEffect, useState } from "react";
@@ -20,8 +20,9 @@ import { servicesBreakdown } from "@shared/clientCare";
 import ServiciosRecibidosTab from "@/components/crm/ficha/ServiciosRecibidosTab";
 import PrimeraVisitaTab from "@/components/crm/ficha/PrimeraVisitaTab";
 import AcompanamientoTab from "@/components/crm/ficha/AcompanamientoTab";
+import FacturasTab from "@/components/crm/ficha/FacturasTab";
 
-type Tab = "resumen" | "servicios" | "citas" | "notas" | "primera" | "acompanamiento";
+type Tab = "resumen" | "servicios" | "citas" | "notas" | "facturas" | "primera" | "acompanamiento";
 
 const NOTE_TYPES: Record<string, { label: string; color: string }> = {
   general: { label: "General", color: "bg-gray-100 text-gray-600" },
@@ -81,6 +82,7 @@ export default function ClienteDetalle() {
   const { data: sessions } = trpc.care.sessions.list.useQuery({ clientId });
   const { data: receivedRows } = trpc.received.list.useQuery({ clientId });
   const { data: priorItems } = trpc.crm.clients.priorItems.useQuery({ clientId });
+  const { data: clientInvoices } = trpc.crm.invoices.list.useQuery({ clientId });
 
   const acceptAppt = trpc.crm.appointments.accept.useMutation({
     onSuccess: () => { refetchAppts(); toast.success("Cita confirmada y email enviado"); },
@@ -287,13 +289,14 @@ export default function ClienteDetalle() {
         <div>
           {/* Tabs */}
           {/* En móvil, cuadrícula: todas las pestañas visibles sin desplazamiento lateral */}
-          <div className="grid grid-cols-3 gap-1 sm:flex sm:gap-0 sm:border-b border-[oklch(0.92_0.01_80)] mb-5" role="tablist" aria-label="Secciones de la ficha">
+          <div className="grid grid-cols-3 gap-1 sm:flex sm:flex-wrap sm:gap-0 sm:border-b border-[oklch(0.92_0.01_80)] mb-5" role="tablist" aria-label="Secciones de la ficha">
             {(
               [
                 ["resumen", "Resumen"],
                 ["servicios", `Servicios (${servicesBreakdown({ sessions: sessions?.length ?? 0, purchases: (receivedRows ?? []).filter((r) => r.paymentStatus !== "free").length, resources: (receivedRows ?? []).filter((r) => r.paymentStatus === "free").length }).total})`],
                 ["citas", `Citas (${appointments?.length ?? 0})`],
                 ["notas", `Notas (${notes?.length ?? 0})`],
+                ["facturas", `Facturas (${clientInvoices?.length ?? 0})`],
                 ["primera", "Primera visita"],
                 ["acompanamiento", "Acompañamiento"],
               ] as Array<[Tab, string]>
@@ -303,7 +306,7 @@ export default function ClienteDetalle() {
                 role="tab"
                 aria-selected={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
-                className={`min-h-[44px] px-1 sm:px-4 py-2.5 sm:py-3 text-[0.68rem] sm:text-xs font-body uppercase tracking-normal sm:tracking-[0.08em] text-center leading-tight transition-colors border sm:border-0 sm:border-b-2 ${
+                className={`min-h-[44px] px-1 sm:px-2.5 py-2.5 sm:py-3 text-[0.68rem] sm:text-xs font-body uppercase tracking-normal sm:tracking-[0.05em] text-center leading-tight transition-colors border sm:border-0 sm:border-b-2 ${
                   activeTab === tab
                     ? "border-[oklch(0.52_0.08_148)] bg-[oklch(0.52_0.08_148)]/10 sm:bg-transparent text-[oklch(0.38_0.07_148)]"
                     : "border-[oklch(0.92_0.01_80)] sm:border-transparent bg-white sm:bg-transparent text-[oklch(0.45_0.02_60)] hover:text-[oklch(0.30_0.02_55)]"
@@ -332,6 +335,7 @@ export default function ClienteDetalle() {
           {activeTab === "servicios" && (
             <ServiciosRecibidosTab clientId={clientId} openNewSession={openNewSession} onNewSessionHandled={() => setOpenNewSession(false)} />
           )}
+          {activeTab === "facturas" && <FacturasTab clientId={clientId} />}
           {activeTab === "primera" && <PrimeraVisitaTab clientId={clientId} />}
           {activeTab === "acompanamiento" && <AcompanamientoTab clientId={clientId} />}
 
