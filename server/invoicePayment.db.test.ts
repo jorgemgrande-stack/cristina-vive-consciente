@@ -69,6 +69,11 @@ d("Registrar cobro de una factura", () => {
       await expect(admin.update({ id, status: "sent", revertPayment: true } as any)).rejects.toThrow(/está pagada/);
       expect(await row(id)).toMatchObject({ status: "paid", notes: "nota", paidAt: paid.paidAt, paymentMethod: paid.paymentMethod, paymentReference: "Concepto 123" });
 
+      // Editar: las notas y el vencimiento también se pueden dejar vacíos
+      await admin.update({ id, notes: "", dueAt: Date.parse("2026-04-01") });
+      await admin.update({ id, dueAt: null });
+      expect(await row(id)).toMatchObject({ status: "paid", notes: "", dueAt: null, paidAt: paid.paidAt });
+
       // Canceladas, fuera
       const cancelled = await make(2, { status: "cancelled" });
       await expect(admin.registerPayment({ ...pay, id: cancelled })).rejects.toThrow(/cancelada/);

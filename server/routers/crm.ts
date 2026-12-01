@@ -437,7 +437,7 @@ const invoicesRouter = router({
         status: z.enum(["draft", "sent", "paid", "cancelled"]).optional(),
         notes: z.string().optional(),
         issuedAt: z.number().optional(),
-        dueAt: z.number().optional(),
+        dueAt: z.number().nullable().optional(),
         items: z
           .array(
             z.object({
