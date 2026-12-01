@@ -2,6 +2,7 @@ import { useId } from "react";
 import { ArrowRight, Leaf } from "lucide-react";
 import { Link } from "wouter";
 import { formatEuros } from "@shared/booking";
+import { ebookImages, ebookPath, ebookPriceLabel } from "@shared/ebookPage";
 import { SERVICE_CAROUSELS } from "@shared/serviciosPage";
 import type { BlockDataMap } from "@shared/siteEditor";
 import { trpc } from "@/lib/trpc";
@@ -10,13 +11,16 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 type Source = keyof typeof SERVICE_CAROUSELS;
 type Card = { href: string; title: string; image: string | null; description?: string | null; price?: string | null };
 
+const photoSources = new Set<Source>(["carrusel_consultas", "carrusel_masajes"]);
+
 function useServiceCards(source: Source) {
-  const isService = source === "carrusel_consultas" || source === "carrusel_masajes";
+  const isService = photoSources.has(source);
   const type = source === "carrusel_masajes" ? "masaje" : "consulta";
   const baseUrl = SERVICE_CAROUSELS[source].url;
   const services = trpc.services.list.useQuery({ type }, { enabled: isService });
   const water = trpc.water.listProducts.useQuery(undefined, { enabled: source === "carrusel_agua" });
   const oils = trpc.oils.listProducts.useQuery({}, { enabled: source === "carrusel_aceites" });
+  const ebooks = trpc.ebooksAdmin.list.useQuery(undefined, { enabled: source === "carrusel_ebooks" });
 
   if (isService) return {
     query: services,
@@ -30,6 +34,13 @@ function useServiceCards(source: Source) {
     cards: (water.data ?? []).map((p): Card => ({
       href: `${baseUrl}/${p.slug}`, title: p.title, image: p.mainImage,
       description: p.shortDescription, price: p.priceVisible || p.priceOrientative,
+    })),
+  };
+  if (source === "carrusel_ebooks") return {
+    query: ebooks,
+    cards: (ebooks.data ?? []).map((ebook): Card => ({
+      href: ebookPath(ebook.slug), title: ebook.title, image: ebookImages(ebook)[0] ?? null,
+      description: ebook.subtitle, price: ebookPriceLabel(ebook.price),
     })),
   };
   return {
@@ -66,11 +77,11 @@ export default function ServiceCarousel({ data, source }: { data: BlockDataMap["
             {cards.map(({ href, title, image, price, description }) => (
               <CarouselItem key={href} className="sm:basis-1/2 lg:basis-1/3" aria-roledescription="tarjeta">
                 <Link href={href} className="card-natural flex h-full flex-col overflow-hidden bg-white text-inherit no-underline group focus-visible:outline-2 focus-visible:-outline-offset-2">
-                  <div className="aspect-[4/3] bg-[oklch(0.965_0.009_85)]">
+                  <div data-service-card-media className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-[oklch(0.965_0.009_85)]">
                     {image ? (
-                      <img src={image} alt="" loading="lazy" className="h-full w-full object-contain" />
+                      <img src={image} alt="" loading="lazy" className={`absolute inset-0 h-full w-full ${photoSources.has(source) ? "object-cover" : "object-contain p-4"}`} />
                     ) : (
-                      <div className="grid h-full place-items-center text-[oklch(0.52_0.08_148)]"><Leaf size={32} aria-hidden="true" /></div>
+                      <div className="absolute inset-0 grid place-items-center text-[oklch(0.52_0.08_148)]"><Leaf size={32} aria-hidden="true" /></div>
                     )}
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-5">

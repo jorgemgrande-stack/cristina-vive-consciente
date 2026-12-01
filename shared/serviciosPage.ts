@@ -25,12 +25,18 @@ export const SERVICE_CAROUSELS = {
     url: "/aceites-esenciales",
     buttonLabel: "Ver el catálogo de aceites",
   },
+  carrusel_ebooks: {
+    title: "E-books de Cristina",
+    intro: "Guías digitales para profundizar a tu ritmo en el cuidado cotidiano y el bienestar.",
+    url: "/guias-digitales",
+    buttonLabel: "Ver todos los e-books",
+  },
 } as const;
 
 export function serviciosContent(): PageContent {
   const intro = createBlock("heading", {
     title: "Servicios de Cristina",
-    subtitle: "Consultas, masajes, sistemas de agua y aceites esenciales en un mismo lugar.",
+    subtitle: "Consultas, masajes, sistemas de agua, aceites esenciales y e-books en un mismo lugar.",
     level: "h1",
     align: "center",
   });
@@ -49,7 +55,7 @@ export function serviciosContent(): PageContent {
     v: 1,
     seo: {
       title: "Servicios | Cristina Vive Consciente",
-      description: "Explora las consultas, los masajes, los sistemas de agua y los aceites esenciales de Cristina Vive Consciente.",
+      description: "Explora las consultas, los masajes, los sistemas de agua, los aceites esenciales y los e-books de Cristina Vive Consciente.",
       ogImage: "",
       noindex: false,
     },

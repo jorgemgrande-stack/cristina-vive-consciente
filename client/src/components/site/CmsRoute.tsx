@@ -29,7 +29,7 @@ export function CmsPage({ path, title, content, preview, inEditor, version }: { 
     <PreviewShield active={preview}>
       <WhatsappContextProvider>
       {(wa) => (
-      <Layout whatsappContext={wa}>
+      <Layout whatsappContext={wa} stickyHeader={path === "/servicios"}>
         {preview && (
           <div data-preview-allow className="fixed bottom-3 left-3 z-[70] bg-[oklch(0.18_0.018_55)] text-white text-xs font-body px-3 py-1.5 shadow-lg pointer-events-none">
             Vista previa del borrador · nada se envía ni se guarda

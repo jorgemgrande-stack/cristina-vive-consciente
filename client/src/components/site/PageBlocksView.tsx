@@ -260,7 +260,8 @@ function Connected({ b, detail, inEditor }: { b: BlockOf<"connected">; detail: D
     case "carrusel_consultas":
     case "carrusel_masajes":
     case "carrusel_agua":
-    case "carrusel_aceites": return <ServiceCarousel data={d} source={d.source} />;
+    case "carrusel_aceites":
+    case "carrusel_ebooks": return <ServiceCarousel data={d} source={d.source} />;
     case "consultas": return wrap(<Consultas />);
     case "masajes": return wrap(<Masajes />);
     case "sistemas_agua": return wrap(<SistemasAgua />);
