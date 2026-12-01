@@ -4,12 +4,13 @@
 
 import { useState } from "react";
 import { Link } from "wouter";
-import { Plus, FileText, ChevronDown, ArrowRight, Download, Send, Trash2, AlertTriangle, Banknote, Pencil } from "lucide-react";
+import { Plus, FileText, ChevronDown, ArrowRight, Download, Send, Trash2, AlertTriangle, Banknote, Pencil, Eye } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import CRMLayout from "@/components/CRMLayout";
 import RegisterPaymentModal, { type PayableInvoice } from "@/components/RegisterPaymentModal";
 import EditInvoiceModal from "@/components/EditInvoiceModal";
+import InvoicePreviewModal from "@/components/InvoicePreviewModal";
 import { formatPaymentDate, paymentMethodLabel } from "@shared/invoicePayment";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
@@ -33,6 +34,7 @@ export default function CRMFacturas() {
 
   const [paying, setPaying] = useState<PayableInvoice | null>(null);
   const [editing, setEditing] = useState<{ id: number; invoiceNumber: string } | null>(null);
+  const [viewing, setViewing] = useState<{ id: number; invoiceNumber: string } | null>(null);
   type Row = NonNullable<typeof invoices>[number];
   const openPayment = ({ invoice: inv, client }: Row) =>
     setPaying({
@@ -224,6 +226,16 @@ export default function CRMFacturas() {
 
                   {/* Actions */}
                   <div className="flex items-center gap-1.5">
+                    {/* Ver */}
+                    <button
+                      type="button"
+                      onClick={() => setViewing({ id: inv.id, invoiceNumber: inv.invoiceNumber })}
+                      className="w-7 h-7 flex items-center justify-center bg-[oklch(0.97_0.006_85)] text-[oklch(0.38_0.02_55)] hover:bg-[oklch(0.52_0.08_148)]/10 hover:text-[oklch(0.52_0.08_148)] transition-colors"
+                      title="Ver factura"
+                      aria-label={`Ver la factura ${inv.invoiceNumber}`}
+                    >
+                      <Eye size={13} />
+                    </button>
                     {/* Editar */}
                     <button
                       type="button"
@@ -290,6 +302,8 @@ export default function CRMFacturas() {
           </div>
         )}
       </div>
+
+      {viewing && <InvoicePreviewModal {...viewing} onClose={() => setViewing(null)} />}
 
       {editing && (
         <EditInvoiceModal
