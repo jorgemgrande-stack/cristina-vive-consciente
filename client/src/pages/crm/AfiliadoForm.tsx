@@ -93,7 +93,8 @@ export default function AfiliadoForm() {
   });
 
   const updateMutation = trpc.affiliates.update.useMutation({
-    onSuccess: () => {
+    onSuccess: (_, { id }) => {
+      utils.affiliates.get.invalidate({ id });
       utils.affiliates.listAdmin.invalidate();
       utils.affiliates.list.invalidate();
       toast.success("Producto actualizado correctamente");
@@ -106,7 +107,6 @@ export default function AfiliadoForm() {
     e.preventDefault();
     if (!form.name.trim()) return toast.error("El nombre es obligatorio");
     if (!form.category) return toast.error("La categoría es obligatoria");
-    if (!form.affiliateUrl.trim()) return toast.error("El enlace afiliado es obligatorio");
 
     const payload = {
       name: form.name.trim(),
@@ -230,17 +230,17 @@ export default function AfiliadoForm() {
 
           {/* Enlace afiliado */}
           <div className="space-y-1.5">
-            <Label htmlFor="affiliateUrl">Enlace afiliado *</Label>
+            <Label htmlFor="affiliateUrl">Enlace afiliado (opcional)</Label>
             <Input
               id="affiliateUrl"
               type="url"
               value={form.affiliateUrl}
               onChange={(e) => setForm({ ...form, affiliateUrl: e.target.value })}
               placeholder="https://..."
-              required
+              aria-describedby="affiliateUrl-help"
             />
-            <p className="text-xs text-stone-400">
-              Se añadirá automáticamente rel="nofollow sponsored" al enlace en la web pública.
+            <p id="affiliateUrl-help" className="text-xs text-stone-400">
+              Si lo dejas vacío, la ficha pública mostrará «Próximamente disponible» en el lugar del enlace.
             </p>
           </div>
 

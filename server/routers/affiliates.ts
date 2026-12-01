@@ -43,7 +43,7 @@ const productInput = z.object({
   description: z.string().optional(),
   imageUrl: z.string().optional(),
   category: z.string().min(1).max(100),
-  affiliateUrl: z.string().url(),
+  affiliateUrl: z.string().trim().pipe(z.union([z.literal(""), z.url()])).optional(),
   provider: z.string().max(100).optional(),
   status: z.enum(["active", "inactive"]).default("active"),
   sortOrder: z.number().int().min(0).default(0),
@@ -95,6 +95,7 @@ export const affiliatesRouter = router({
     .mutation(async ({ input, ctx }) => {
       const id = await createAffiliateProduct({
         ...input,
+        affiliateUrl: input.affiliateUrl ?? "",
         description: input.description ?? null,
         imageUrl: input.imageUrl || null,
         provider: input.provider ?? null,
