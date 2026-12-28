@@ -10,11 +10,12 @@ import { ReservaModal as WaterReservaModal } from "@/pages/SistemasAgua";
 import { trpc } from "@/lib/trpc";
 import { ebookPath, matchesEbookSlug } from "@shared/ebookPage";
 import { formatEurosFixed } from "@shared/orders";
-import { PRINTED_STORY_EBOOK_SLUG, PRINTED_STORY_PRICE_CENTS } from "@shared/printedStory";
+import { BuyButton } from "@/components/ebooks/EbookParts";
 import { HOME_SERVICES_LINK } from "@shared/serviciosPage";
 import SiteLink from "./SiteLink";
 
 const HERO_IMG = SITE_IMAGES.heroMain;
+const PROMOTED_EBOOK_SLUG = "agua";
 const BLOG_FALLBACK = "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&q=80";
 
 export interface HomeSlideshowText { eyebrow: string; title: string; subtitle: string; primaryLabel: string; secondaryLabel: string; secondaryUrl: string }
@@ -23,47 +24,51 @@ export const HOME_SLIDESHOW_DEFAULTS: HomeSlideshowText = {
   primaryLabel: "Reservar consulta", secondaryLabel: "Conoce Servicios", secondaryUrl: HOME_SERVICES_LINK,
 };
 
-/** El cuento permanece visible mientras cambian las imágenes de la cabecera. */
-function HomeStoryOffer() {
-  const { data: ebooks } = trpc.ebooksAdmin.list.useQuery();
-  const { data: printedOffer } = trpc.orders.printedStoryOffer.useQuery();
-  const ebook = ebooks?.find((item) => matchesEbookSlug(PRINTED_STORY_EBOOK_SLUG, item.slug));
+/** La guía promocionada permanece visible mientras cambian las imágenes de la cabecera. */
+function HomeGuideOffer() {
+  const { data: ebooks } = trpc.ebooksAdmin.list.useQuery(); // solo ebooks activos
+  const ebook = ebooks?.find((item) => matchesEbookSlug(PROMOTED_EBOOK_SLUG, item.slug));
   if (!ebook) return null;
 
   const productPath = ebookPath(ebook.slug);
+  const price = formatEurosFixed(ebook.priceCents);
   const shadow = { textShadow: "0 1px 3px rgba(0,0,0,.55), 0 2px 18px rgba(0,0,0,.5)" };
   return (
-    <div className="mt-8 flex items-center gap-4 text-[oklch(0.96_0.02_85)] lg:mt-0 lg:justify-self-end lg:gap-6" data-testid="home-story-offer">
+    <div className="mt-8 flex items-center gap-4 text-[oklch(0.96_0.02_85)] lg:mt-0 lg:justify-self-end lg:gap-6" data-testid="home-guide-offer">
       <div className="min-w-0 order-2 lg:order-none" style={shadow}>
         <p className="flex items-center gap-2.5 font-body uppercase text-[oklch(0.82_0.08_85)] text-[0.6rem] lg:text-xs tracking-[0.16em] mb-1.5 lg:mb-3">
           <span aria-hidden className="inline-block h-px w-5 lg:w-7 bg-current" />
-          Un cuento ilustrado para toda la familia
+          Descubre los secretos del agua que bebes
         </p>
         <p className="font-display text-[clamp(1.1rem,5vw,1.55rem)] leading-[1.1] lg:text-[clamp(1.7rem,2.8vw,2.6rem)] lg:leading-[1.05] mb-3 lg:mb-5">
-          Los cuatro regalos<br />de la Tierra
+          Guía<br />del Agua
         </p>
         <div className="flex flex-col items-start gap-2 font-body text-xs sm:text-sm">
-          {printedOffer && (
-            <>
-              <a href={`${productPath}#edicion-impresa`} className="inline-flex items-center gap-2 bg-[oklch(0.52_0.08_148)] px-3 py-2 font-medium text-white no-underline hover:bg-[oklch(0.38_0.07_148)]" style={{ textShadow: "none" }}>
-                Reservar edición impresa · {formatEurosFixed(PRINTED_STORY_PRICE_CENTS)}
-                <ArrowRight size={14} className="shrink-0" aria-hidden />
-              </a>
-              <p className="text-xs">Envío aparte</p>
-            </>
-          )}
-          <Link href={productPath} className="border-b border-current pb-0.5 font-medium no-underline hover:opacity-85">
-            Comprar ebook · {formatEurosFixed(Math.round(Number(ebook.price) * 100))}
+          <Link href={productPath} className="inline-flex items-center gap-2 bg-[oklch(0.52_0.08_148)] px-3 py-2 font-medium text-white no-underline hover:bg-[oklch(0.38_0.07_148)]" style={{ textShadow: "none" }}>
+            Descubrir la guía
+            <ArrowRight size={14} className="shrink-0" aria-hidden />
           </Link>
+          <p className="text-xs">Edición digital</p>
+          <BuyButton
+            ebookId={ebook.slug}
+            title={ebook.title}
+            label="Comprar guía"
+            price={price}
+            trigger={(open) => (
+              <button type="button" onClick={open} className="cursor-pointer border-b border-current pb-0.5 font-medium hover:opacity-85" style={shadow}>
+                Comprar guía · {price}
+              </button>
+            )}
+          />
         </div>
       </div>
       <Link href={productPath} className="shrink-0 order-1 lg:order-none">
         <img
-          src="/site/promo-cuatro-regalos-libro.webp"
-          alt="Portada de Los cuatro regalos de la Tierra"
-          width={480}
-          height={670}
-          className="w-[72px] h-auto sm:w-24 lg:w-[clamp(128px,13vw,230px)]"
+          src="/site/promo-guia-agua-libro.webp"
+          alt="Portada de la Guía del Agua"
+          width={1055}
+          height={1491}
+          className="w-[72px] h-auto sm:w-24 lg:w-[clamp(128px,13vw,230px)] drop-shadow-[5px_7px_9px_rgba(0,0,0,0.5)]"
         />
       </Link>
     </div>
@@ -193,7 +198,7 @@ export function HomeSlideshow({ eyebrow, title, subtitle, primaryLabel, secondar
               </SiteLink>
             </div>
           </div>
-          <HomeStoryOffer />
+          <HomeGuideOffer />
         </div>
 
         {/* Scroll indicator */}
