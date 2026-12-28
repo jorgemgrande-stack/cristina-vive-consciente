@@ -108,7 +108,7 @@ export default function Blog() {
     <Layout>
       <PageHero
         title="Blog"
-        subtitle="Reflexiones, guías y conocimiento para vivir con más consciencia y bienestar"
+        subtitle="Reflexiones y conocimientos que invitan a cuestionar lo establecido, ampliar nuestra mirada y caminar hacia una vida más consciente"
         image={HERO}
       />
 
