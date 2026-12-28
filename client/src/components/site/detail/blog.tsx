@@ -5,13 +5,12 @@
  */
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, Clock, Tag, Calendar, MessageCircle, User, Send, CheckCircle } from "lucide-react";
+import { ArrowLeft, MessageCircle, User, Send, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../../../server/routers";
 import { trpc } from "@/lib/trpc";
-
-const FALLBACK_IMG = "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=1200&q=80";
+import { blogContentToHtml } from "@shared/blogContent";
 
 type Post = NonNullable<inferRouterOutputs<AppRouter>["blog"]["getBySlug"]>;
 const PostCtx = createContext<Post | null>(null);
@@ -50,22 +49,6 @@ export function BlogSection({ name, bare }: { name: string; bare?: boolean }) {
   const p = post as any;
 
   switch (name) {
-    case "cabecera":
-      return (
-        <div className="relative h-72 sm:h-96 overflow-hidden">
-          <img src={post.coverImage || FALLBACK_IMG} alt={post.title} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-          <Link
-            href="/blog"
-            className="absolute top-6 left-6 flex items-center gap-2 text-white/90 hover:text-white text-sm font-body no-underline bg-black/20 px-3 py-1.5 backdrop-blur-sm transition-colors"
-            style={{ borderRadius: 0 }}
-          >
-            <ArrowLeft size={14} />
-            Blog
-          </Link>
-        </div>
-      );
-
     case "meta": {
       // Prioridad: writtenAt (fecha real de escritura) > publishedAt > createdAt
       const displayDate = p.writtenAt || post.publishedAt || post.createdAt;
@@ -73,29 +56,26 @@ export function BlogSection({ name, bare }: { name: string; bare?: boolean }) {
       const authorName = p.author as string | null | undefined;
       return (
         <Wrap bare={bare}>
-          <div className="flex flex-wrap items-center gap-4 mb-6 text-xs text-[oklch(0.55_0.04_75)] font-body">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-4 text-xs text-[oklch(0.55_0.04_75)] font-body">
             {post.categoryName && (
-              <span className="flex items-center gap-1.5 text-[oklch(0.52_0.08_148)] uppercase tracking-wide font-medium">
-                <Tag size={11} />
-                {post.categoryName}
-              </span>
+              <>
+                <span className="text-[oklch(0.52_0.08_148)] uppercase tracking-widest">{post.categoryName}</span>
+                <span aria-hidden>·</span>
+              </>
             )}
-            <span className="flex items-center gap-1.5">
-              <Calendar size={11} />
-              {dateStr}
-            </span>
+            <span>{dateStr}</span>
             {authorName && (
-              <span className="flex items-center gap-1.5">
-                <span className="text-[oklch(0.55_0.04_75)]">Por</span>
-                <span className="font-medium text-[oklch(0.35_0.04_75)]">{authorName}</span>
-              </span>
+              <>
+                <span aria-hidden>·</span>
+                <span>Por {authorName}</span>
+              </>
             )}
-            {post.readTimeMinutes && (
-              <span className="flex items-center gap-1.5">
-                <Clock size={11} />
-                {post.readTimeMinutes} min de lectura
-              </span>
-            )}
+            {post.readTimeMinutes ? (
+              <>
+                <span aria-hidden>·</span>
+                <span>{post.readTimeMinutes} min de lectura</span>
+              </>
+            ) : null}
           </div>
         </Wrap>
       );
@@ -104,57 +84,26 @@ export function BlogSection({ name, bare }: { name: string; bare?: boolean }) {
     case "titulo":
       return (
         <Wrap bare={bare}>
-          <h1 className="font-heading text-3xl sm:text-4xl text-[oklch(0.22_0.03_75)] leading-tight mb-6">{post.title}</h1>
+          <h1 className="font-heading text-3xl sm:text-4xl text-[oklch(0.22_0.03_75)] leading-tight mb-8">{post.title}</h1>
         </Wrap>
       );
 
-    case "extracto":
-      if (!post.excerpt) return null;
+    // Única imagen del artículo: la portada (la misma del listado). La alternativa solo cubre la falta de portada.
+    case "imagen-destacada": {
+      const image = post.coverImage || (p.featuredImage as string | null);
+      if (!image) return null;
       return (
         <Wrap bare={bare}>
-          <p className="text-lg font-body text-[oklch(0.45_0.03_75)] leading-relaxed mb-8 border-l-2 border-[oklch(0.52_0.08_148)] pl-4 italic">
-            {post.excerpt}
-          </p>
+          <img src={image} alt={post.title} className="block mx-auto w-auto h-auto max-w-full max-h-[75vh] mb-10" />
         </Wrap>
       );
-
-    case "imagen-destacada":
-      if (!p.featuredImage) return null;
-      return (
-        <Wrap bare={bare}>
-          <div className="my-8 flex justify-center">
-            <img
-              src={p.featuredImage}
-              alt={post.title}
-              className="w-full max-w-2xl rounded-sm object-cover shadow-md"
-              style={{ maxHeight: "480px" }}
-            />
-          </div>
-        </Wrap>
-      );
+    }
 
     case "contenido":
       return (
         <Wrap bare={bare}>
-          {/* Divider */}
-          <div className="w-12 h-px bg-[oklch(0.52_0.08_148)] mb-8" />
           {post.content ? (
-            <div
-              className="prose prose-stone max-w-none font-body text-[oklch(0.35_0.03_75)] leading-relaxed"
-              style={{ fontSize: "1rem", lineHeight: "1.8" }}
-              dangerouslySetInnerHTML={{
-                __html: post.content
-                  // Basic Markdown-like rendering
-                  .replace(/^## (.+)$/gm, '<h2 class="font-heading text-2xl text-[oklch(0.25_0.04_75)] mt-10 mb-4">$1</h2>')
-                  .replace(/^### (.+)$/gm, '<h3 class="font-heading text-xl text-[oklch(0.25_0.04_75)] mt-8 mb-3">$1</h3>')
-                  .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-                  .replace(/\*(.+?)\*/g, "<em>$1</em>")
-                  .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" class="text-[oklch(0.52_0.08_148)] underline hover:text-[oklch(0.38_0.07_148)]" target="_blank" rel="noopener">$1</a>')
-                  .replace(/^- (.+)$/gm, '<li class="ml-4 mb-1">$1</li>')
-                  .replace(/\n\n/g, '</p><p class="mb-4">')
-                  .replace(/^(?!<[h|l])(.+)$/gm, (match) => (match.startsWith("<") ? match : match)),
-              }}
-            />
+            <div className="cvc-article" dangerouslySetInnerHTML={{ __html: blogContentToHtml(post.content) }} />
           ) : (
             <p className="text-[oklch(0.55_0.04_75)] font-body italic">Contenido próximamente...</p>
           )}

@@ -210,8 +210,8 @@ export default function BlogArticuloForm() {
           <ImageUploader
             value={form.coverImage}
             onChange={(url) => set("coverImage", url)}
-            label="Imagen de portada"
-            hint="JPG, PNG, WEBP hasta 20 MB. Recomendado: 1200×630 px"
+            label="Imagen principal (portada)"
+            hint="Se ve en el listado del blog y bajo el título del artículo. JPG, PNG, WEBP hasta 20 MB."
           />
         </div>
 
@@ -264,14 +264,23 @@ export default function BlogArticuloForm() {
           />
         </div>
 
-        {/* Featured Image (after excerpt) */}
+        {/* Imagen alternativa (opcional) */}
         <div>
           <ImageUploader
             value={form.featuredImage}
             onChange={(url) => set("featuredImage", url)}
-            label="Imagen destacada del artículo"
-            hint="Aparece centrada después del extracto. JPG, PNG, WEBP hasta 20 MB."
+            label="Imagen alternativa (opcional)"
+            hint="Solo se muestra si el artículo no tiene imagen principal. Puedes dejarla vacía."
           />
+          {form.featuredImage && (
+            <button
+              type="button"
+              onClick={() => set("featuredImage", "")}
+              className="mt-2 text-sm font-body text-red-600 underline"
+            >
+              Quitar imagen alternativa
+            </button>
+          )}
         </div>
 
         {/* Content */}

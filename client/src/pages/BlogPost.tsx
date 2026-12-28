@@ -13,13 +13,11 @@ export default function BlogPost() {
   const slug = params?.slug ?? "";
 
   return (
-    <Layout>
+    <Layout headerInFlow>
       <BlogProvider slug={slug}>
-        <BlogSection name="cabecera" />
-        <article className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+        <article className="max-w-[44rem] mx-auto px-5 sm:px-6 pt-10 pb-16 sm:pt-16 sm:pb-24">
           <BlogSection name="meta" bare />
           <BlogSection name="titulo" bare />
-          <BlogSection name="extracto" bare />
           <BlogSection name="imagen-destacada" bare />
           <BlogSection name="contenido" bare />
           <BlogSection name="comentarios" bare />

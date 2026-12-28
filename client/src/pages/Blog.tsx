@@ -23,6 +23,7 @@ interface PostCardProps {
     slug: string;
     excerpt?: string | null;
     coverImage?: string | null;
+    featuredImage?: string | null;
     categoryName?: string | null;
     readTimeMinutes?: number | null;
     publishedAt?: Date | null;
@@ -44,7 +45,7 @@ function PostCard({ post, featured }: PostCardProps) {
     >
       <div className={`overflow-hidden ${featured ? "h-52" : "h-44"}`}>
         <img
-          src={post.coverImage || FALLBACK_IMG}
+          src={post.coverImage || post.featuredImage || FALLBACK_IMG}
           alt={post.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
