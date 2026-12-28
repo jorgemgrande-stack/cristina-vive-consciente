@@ -54,8 +54,10 @@ export function PrintedStoryOffer({ ebookId, title, className = "" }: { ebookId:
   );
 }
 
-export function BuyButton({ ebookId, label, price, title, shippingCents }: {
+export function BuyButton({ ebookId, label, price, title, shippingCents, trigger }: {
   ebookId: string; label: string; price: string; title: string; shippingCents?: number;
+  /** Otro disparador con el mismo formulario de pedido (p. ej. el enlace de la portada). */
+  trigger?: (open: () => void) => React.ReactNode;
 }) {
   const printed = shippingCents !== undefined;
   const id = useId();
@@ -99,6 +101,7 @@ export function BuyButton({ ebookId, label, price, title, shippingCents }: {
 
   return (
     <>
+      {trigger ? trigger(() => setOpen(true)) : (
       <button
         onClick={() => setOpen(true)}
         className="w-full py-3.5 bg-[oklch(0.52_0.08_148)] text-white text-xs tracking-widest uppercase font-medium hover:bg-[oklch(0.38_0.07_148)] transition-all duration-300 font-body flex items-center justify-center gap-2"
@@ -107,6 +110,7 @@ export function BuyButton({ ebookId, label, price, title, shippingCents }: {
         {printed ? <BookOpen size={15} /> : <Download size={13} />}
         {label} — {printed ? formatEurosFixed(PRINTED_STORY_PRICE_CENTS) : price}
       </button>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto">
