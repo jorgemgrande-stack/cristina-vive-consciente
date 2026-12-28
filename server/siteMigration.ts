@@ -123,7 +123,7 @@ const PAGES: Record<string, { seo: ReturnType<typeof seo>; blocks: PageBlock[] }
     conn("contacto", "contacto"),
   ] },
   "/blog": { seo: SITE_SEO, blocks: [
-    hero("hero", { title: "Blog", subtitle: "Reflexiones, guías y conocimiento para vivir con más consciencia y bienestar", imageUrl: SITE_IMAGES.heroMain, breadcrumb: "off" }),
+    hero("hero", { title: "Blog", subtitle: "Reflexiones y conocimientos que invitan a cuestionar lo establecido, ampliar nuestra mirada y caminar hacia una vida más consciente", imageUrl: SITE_IMAGES.heroMain, breadcrumb: "off" }),
     conn("articulos", "blog"),
   ] },
   "/privacidad": { seo: SITE_SEO, blocks: legal("Política de privacidad", "Última actualización: 25 de octubre de 2026", privacyHtml()) },
